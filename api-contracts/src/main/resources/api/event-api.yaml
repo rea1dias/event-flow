@@ -1,0 +1,371 @@
+openapi: 3.0.4
+info:
+  title: Event Service API
+  description: something bla bla
+  version: 1.0.0
+servers:
+  - url: ${EVENT_SERVICE_PORT}
+paths:
+  /events:
+    post:
+      summary: "Создать новое мероприятие"
+      operationId: createEvent
+      tags:
+        - Events
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateEventRequest'
+      responses:
+        '201':
+          description: "Мероприятие создано успешно"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+        '400':
+          description: "Ошибка валидации при создании"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: "Пользователь не аутентифицирован"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: "Недостаточно прав для создания мероприятия"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: "Мероприятие уже существует"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: "Внутренняя ошибка сервера"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  schemas:
+    Event:
+      type: object
+      description: "Мероприятие которое проводится"
+      required:
+        - id
+        - title
+        - description
+        - category
+        - status
+        - venue
+        - isOnline
+        - startTime
+        - endTime
+        - timezone
+        - capacity
+        - registeredCount
+        - organizerId
+        - tags
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          description: "Генерируется сервером"
+          format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+          readOnly: true
+        title:
+          type: string
+          description: "Название мероприятия"
+        description:
+          type: string
+          description: "Описание мероприятия"
+        category:
+          $ref: '#/components/schemas/EventCategory'
+        status:
+          $ref: '#/components/schemas/EventStatus'
+        venue:
+          $ref: '#/components/schemas/Venue'
+        isOnline:
+          type: boolean
+          description: "Онлайн ли занятие"
+        onlineUrl:
+          type: string
+          description: "Ссылка на онлайн мероприятие"
+        startTime:
+          type: string
+          description: "Дата начало мероприятия"
+          format: date-time
+        endTime:
+          type: string
+          description: "Дата конца мероприятия"
+        timezone:
+          type: string
+          description: "Таймзона"
+        capacity:
+          type: integer
+          description: "Лимит участников"
+        registeredCount:
+          type: integer
+          description: "Количество зарегистрированных участников"
+          readOnly: true
+        organizerId:
+          type: string
+          description: "Идентификатор организатора мероприятие"
+          format: uuid
+        tags:
+          type: array
+          items:
+            type: string
+          example: [ "tech", "networking" ]
+        createdAt:
+          type: string
+          description: "Дата создания записи"
+          format: date-time
+          readOnly: true
+        updatedAt:
+          type: string
+          description: "Дата последнего обновления"
+          format: date-time
+          readOnly: true
+    EventStatus:
+      type: string
+      description: "Статус мероприятия"
+      enum:
+        - DRAFT
+        - PUBLISHED
+        - CANCELLED
+        - COMPLETED
+    EventCategory:
+      type: string
+      description: "Описание категории данного мероприятие"
+      enum:
+        - CONFERENCE
+        - WORKSHOP
+        - MEETUP
+        - WEBINAR
+        - SOCIAL
+    Venue:
+      type: object
+      required:
+        - name
+        - city
+        - country
+      properties:
+        name:
+          type: string
+          description: "Название место проведение"
+          example: "Mega Park Almaty"
+        address:
+          type: string
+          description: "Адрес проведения мероприятие"
+          example: "Розыбакиева бырбале"
+        city:
+          type: string
+          description: "Город в котором проводится мероприятие"
+          example: "Almaty"
+        country:
+          type: string
+          description: "Страна в которой проводится мероприятие"
+          example: "Kazakhstan"
+        postalCode:
+          type: string
+          description: "Почтовый индекс"
+          example: "293923"
+
+    CreateEventRequest:
+      type: object
+      description: "Входящие данные для создание мероприятия"
+      required:
+        - title
+        - category
+        - venue
+        - isOnline
+        - startTime
+        - endTime
+        - timezone
+        - capacity
+      properties:
+        title:
+          type: string
+          description: "Название мероприятия"
+          minLength: 3
+          maxLength: 200
+        description:
+          type: string
+          description: "Описание мероприятия"
+          maxLength: 500
+        category:
+          $ref: '#/components/schemas/EventCategory'
+        venue:
+          $ref: '#/components/schemas/Venue'
+        isOnline:
+          type: boolean
+          description: "Онлайн ли занятие"
+        onlineUrl:
+          type: string
+          description: "Ссылка на онлайн мероприятие"
+          format: uri
+        startTime:
+          type: string
+          description: "Дата начало мероприятия"
+          format: date-time
+        endTime:
+          type: string
+          description: "Дата конца мероприятия"
+        timezone:
+          type: string
+          description: "Таймзона"
+        capacity:
+          type: integer
+          description: "Лимит участников"
+          minimum: 1
+        tags:
+          type: array
+          description: "Теги для мероприятия"
+          items:
+            type: string
+          maxItems: 15
+          example: [ "tech", "networking" ]
+
+    UpdateEventRequest:
+      type: object
+      description: "Входящие данные для обновления данных мероприятия"
+      properties:
+        title:
+          type: string
+          description: "Название мероприятия"
+          minLength: 3
+          maxLength: 200
+        description:
+          type: string
+          description: "Описание мероприятия"
+          maxLength: 500
+        category:
+          $ref: '#/components/schemas/EventCategory'
+        venue:
+          $ref: '#/components/schemas/Venue'
+        startTime:
+          type: string
+          description: "Дата начало мероприятия"
+          format: date-time
+        endTime:
+          type: string
+          description: "Дата конца мероприятия"
+        timezone:
+          type: string
+          description: "Таймзона"
+        capacity:
+          type: integer
+          description: "Лимит участников"
+          minimum: 1
+        tags:
+          type: array
+          description: "Теги для мероприятия"
+          items:
+            type: string
+          maxItems: 15
+          example: [ "tech", "networking" ]
+
+    EventListResponse:
+      type: object
+      description: "Пагинированный список мероприятий"
+      required:
+        - content
+        - page
+        - size
+        - totalElements
+        - totalPages
+      properties:
+        content:
+          type: array
+          description: "Список мероприятий на текущей странице"
+          items:
+            $ref: '#/components/schemas/Event'
+        page:
+          type: integer
+          description: "Номер текущей страницы, начиная с 0"
+          minimum: 0
+        size:
+          type: integer
+          description: "Количество элементов на странице"
+          minimum: 1
+          maximum: 120
+        totalElements:
+          type: integer
+          description: "Общее количество элементов"
+          minimum: 0
+        totalPages:
+          type: integer
+          description: "Количество страниц"
+          minimum: 0
+
+    FieldError:
+      type: object
+      description: "Ошибка валидации конкретного поля"
+      required:
+        - field
+        - message
+      properties:
+        field:
+          type: string
+          description: "Название поля, в котором произошла ошибка"
+        message:
+          type: string
+          description: "Описание ошибки"
+
+    ErrorResponse:
+      type: object
+      description: "Стандартный формат ответа об ошибке API"
+      required:
+        - timestamp
+        - status
+        - error
+        - message
+        - path
+      properties:
+        timestamp:
+          type: string
+          description: "Дата и время возникновения ошибки"
+          format: date-time
+        status:
+          type: integer
+          description: "HTTP-код статуса ошибки"
+        error:
+          type: string
+          description: "Краткое название ошибки"
+        message:
+          type: string
+          description: "Человекочитаемое описание ошибки"
+        path:
+          type: string
+          description: "Путь запроса, в котором произошла ошибка"
+        fieldErrors:
+          type: array
+          description: "Список ошибок валидации по полям"
+          items:
+            $ref: '#/components/schemas/FieldError'
+
+
+
+
+
+
+
+
+
+
+
+
+
+

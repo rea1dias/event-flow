@@ -7,11 +7,14 @@
     <groupId>com.disa</groupId>
     <artifactId>eventflow-platform</artifactId>
     <version>1.0-SNAPSHOT</version>
-
+    <packaging>pom</packaging>
     <properties>
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
-
+    <modules>
+        <module>api-contracts</module>
+        <module>event-service</module>
+    </modules>
 </project>

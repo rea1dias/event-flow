@@ -1,0 +1,10 @@
+services:
+  postgres-events:
+    container_name: postgres-db
+    image: postgres:16
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USERNAME: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
