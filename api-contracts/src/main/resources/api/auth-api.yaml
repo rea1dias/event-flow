@@ -1,0 +1,278 @@
+openapi: 3.0.4
+info:
+  title: Auth Service API
+  description: bla bla
+  version: 1.0.0
+servers:
+  - url: ${AUTH_SERVICE_PORT}
+paths:
+  /auth/register:
+    post:
+      summary: "Регистрация пользователей"
+      operationId: registration
+      tags:
+        - AuthUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: "Регистрация прошла успешно"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          description: "Ошибка при регистрации"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: "Внутренняя ошибка сервера"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/login:
+    post:
+      summary: "Авторизация пользователей"
+      operationId: login
+      tags:
+        - AuthUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: "Аутентификация прошла успешно"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: "Неверный email или пароль"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: "Внутренняя ошибка сервера"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/update:
+    put:
+      summary: "Обновление пользователей"
+      operationId: update
+      tags:
+        - AuthUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateRequest'
+      responses:
+        '200':
+          description: "Обновление прошло успешно"
+        '401':
+          description: "Неверный email или пароль"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: "Внутренняя ошибка сервера"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+
+components:
+  schemas:
+    RegisterRequest:
+      type: object
+      description: "Входные данные для регистрации"
+      required:
+        - firstName
+        - lastName
+        - email
+        - password
+      properties:
+        firstName:
+          type: string
+          description: "Имя пользователя."
+          minLength: 2
+          maxLength: 80
+
+        lastName:
+          type: string
+          description: "Фамилия пользователя."
+          minLength: 2
+          maxLength: 80
+
+        email:
+          type: string
+          description: "Адрес электронной почты пользователя."
+          format: email
+          maxLength: 160
+
+        password:
+          type: string
+          description: "Пароль"
+          format: password
+          minLength: 8
+
+    LoginRequest:
+      type: object
+      description: "Входные данные для авторизации"
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          description: "Адрес электронной почты пользователя."
+          format: email
+          maxLength: 160
+
+        password:
+          type: string
+          description: "Пароль"
+          format: password
+          minLength: 8
+
+    UpdateRequest:
+      type: object
+      description: "Входные данные для обновление данных пользователя"
+      required:
+        - firstName
+        - lastName
+        - email
+      properties:
+        firstName:
+          type: string
+          description: "Имя пользователя."
+          minLength: 2
+          maxLength: 80
+
+        lastName:
+          type: string
+          description: "Фамилия пользователя."
+          minLength: 2
+          maxLength: 80
+
+        email:
+          type: string
+          description: "Адрес электронной почты пользователя."
+          format: email
+          maxLength: 160
+
+    AuthResponse:
+      type: object
+      description: "Информация об учетной записи пользователя после успешной аутентификации."
+      required:
+        - firstName
+        - lastName
+        - email
+        - roles
+        - status
+        - accessToken
+        - accessTokenExpiresAt
+        - refreshToken
+        - refreshTokenExpiresAt
+      properties:
+        firstName:
+          type: string
+          description: "Имя пользователя."
+          minLength: 2
+          maxLength: 80
+
+        lastName:
+          type: string
+          description: "Фамилия пользователя."
+          minLength: 2
+          maxLength: 80
+
+        email:
+          type: string
+          format: email
+          description: "Адрес электронной почты пользователя."
+          maxLength: 160
+
+        roles:
+          type: array
+          description: "Список ролей, назначенных пользователю."
+          items:
+            type: string
+            description: "Название роли пользователя."
+
+        status:
+          type: string
+          description: "Текущий статус учетной записи пользователя."
+
+        accessToken:
+          type: string
+          description: "JWT access-токен."
+
+        accessTokenExpiresAt:
+          type: string
+          format: date-time
+          description: "Дата и время истечения access-токена."
+
+    FieldError:
+      type: object
+      description: "Ошибка валидации конкретного поля"
+      required:
+        - field
+        - message
+      properties:
+        field:
+          type: string
+          description: "Название поля, в котором произошла ошибка"
+        message:
+          type: string
+          description: "Описание ошибки"
+
+    ErrorResponse:
+      type: object
+      description: "Стандартный формат ответа об ошибке API"
+      required:
+        - timestamp
+        - status
+        - error
+        - message
+        - path
+      properties:
+        timestamp:
+          type: string
+          description: "Дата и время возникновения ошибки"
+          format: date-time
+        status:
+          type: integer
+          description: "HTTP-код статуса ошибки"
+        error:
+          type: string
+          description: "Краткое название ошибки"
+        message:
+          type: string
+          description: "Человекочитаемое описание ошибки"
+        path:
+          type: string
+          description: "Путь запроса, в котором произошла ошибка"
+        fieldErrors:
+          type: array
+          description: "Список ошибок валидации по полям"
+          items:
+            $ref: '#/components/schemas/FieldError'
