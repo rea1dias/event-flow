@@ -1,0 +1,21 @@
+server:
+  port: ${AUTH_SERVICE_PORT:8081}
+spring:
+  application:
+    name: auth-service
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:postgres}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+    show-sql: true
+security:
+  jwt:
+    secret: ${JWT_SECRET:event-platform-secret-key-change-before-production-please-keep-it-long}
+    access-token-ttl: ${JWT_ACCESS_TOKEN_TTL:PT1H}
